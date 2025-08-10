@@ -2,6 +2,7 @@ using System;
 using System.Drawing;
 using System.Runtime.InteropServices;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace AutoClicker.Services
@@ -71,7 +72,7 @@ namespace AutoClicker.Services
             StatusChanged?.Invoke(this, new StatusChangedEventArgs("Status: Clicking Active", true));
 
             int interval = 1000 / _frequency;
-            _clickTimer = new System.Threading.Timer(PerformClick, null, 0, interval);
+            _clickTimer = new System.Threading.Timer(async (state) => await PerformClick(state), null, 0, interval);
         }
 
         public void StopClicking()
@@ -106,7 +107,7 @@ namespace AutoClicker.Services
             ClickPerformed?.Invoke(this, new ClickEventArgs(_clickCount));
         }
 
-        private void PerformClick(object? state)
+        private async Task PerformClick(object? state)
         {
             if (!_isClicking) return;
 
@@ -119,7 +120,7 @@ namespace AutoClicker.Services
                 int delay = _random.Next(-_randomDelayValue, _randomDelayValue + 1);
                 if (delay > 0)
                 {
-                    Thread.Sleep(delay);
+                    await Task.Delay(delay);
                 }
             }
 

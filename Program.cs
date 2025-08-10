@@ -12,19 +12,6 @@ namespace AutoClicker
         [STAThread]
         static void Main()
         {
-            // Generate icon if it doesn't exist
-            if (!File.Exists("icon.ico"))
-            {
-                try
-                {
-                    IconGenerator.CreateIcon();
-                }
-                catch
-                {
-                    // Ignore icon generation errors
-                }
-            }
-            
             // Enable visual styles and set compatible text rendering
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);

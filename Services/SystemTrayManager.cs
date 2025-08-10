@@ -1,6 +1,7 @@
 using System;
 using System.Drawing;
 using System.IO;
+using System.Reflection;
 using System.Windows.Forms;
 
 namespace AutoClicker.Services
@@ -10,34 +11,19 @@ namespace AutoClicker.Services
         private NotifyIcon? _notifyIcon;
         private ContextMenuStrip? _trayMenu;
         private Form _parentForm;
+        private Icon _icon;
 
-        public SystemTrayManager(Form parentForm)
+        public SystemTrayManager(Form parentForm, Icon icon)
         {
             _parentForm = parentForm;
+            _icon = icon;
         }
 
         public void Initialize()
         {
-            Icon trayIcon;
-            try
-            {
-                if (File.Exists("icon.ico"))
-                {
-                    trayIcon = new Icon("icon.ico");
-                }
-                else
-                {
-                    trayIcon = SystemIcons.Application;
-                }
-            }
-            catch
-            {
-                trayIcon = SystemIcons.Application;
-            }
-            
             _notifyIcon = new NotifyIcon
             {
-                Icon = trayIcon,
+                Icon = _icon,
                 Text = "AutoClicker Pro",
                 Visible = false
             };

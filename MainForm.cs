@@ -1,6 +1,7 @@
 using System;
 using System.Drawing;
 using System.IO;
+using System.Reflection;
 using System.Windows.Forms;
 using AutoClicker.Models;
 using AutoClicker.Services;
@@ -33,10 +34,10 @@ namespace AutoClicker
         {
             _clickEngine = new ClickEngine();
             _hotkeyManager = new HotkeyManager();
-            _systemTrayManager = new SystemTrayManager(this);
             _settingsManager = new SettingsManager();
 
             InitializeComponent();
+            _systemTrayManager = new SystemTrayManager(this, this.Icon);
             InitializeServices();
             LoadSettings();
             this.FormClosing += MainForm_FormClosing;
@@ -50,21 +51,7 @@ namespace AutoClicker
             this.FormBorderStyle = FormBorderStyle.FixedSingle;
             this.MaximizeBox = false;
             // Load custom icon if available, fallback to system icon
-            try
-            {
-                if (File.Exists("icon.ico"))
-                {
-                    this.Icon = new Icon("icon.ico");
-                }
-                else
-                {
-                    this.Icon = SystemIcons.Application;
-                }
-            }
-            catch
-            {
-                this.Icon = SystemIcons.Application;
-            }
+            this.Icon = LoadEmbeddedIcon();
 
             // Settings GroupBox
             settingsGroupBox = new GroupBox
@@ -376,6 +363,27 @@ namespace AutoClicker
             _hotkeyManager.Dispose();
             _systemTrayManager.Dispose();
             _clickEngine.Dispose();
+        }
+
+        private Icon LoadEmbeddedIcon()
+        {
+            try
+            {
+                var assembly = Assembly.GetExecutingAssembly();
+                var resourceName = "AutoClicker.icon.ico";
+                using (var stream = assembly.GetManifestResourceStream(resourceName))
+                {
+                    if (stream != null)
+                    {
+                        return new Icon(stream);
+                    }
+                }
+            }
+            catch
+            {
+                // Fallback to system icon
+            }
+            return SystemIcons.Application;
         }
     }
 }
